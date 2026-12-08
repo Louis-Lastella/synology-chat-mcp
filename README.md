@@ -25,8 +25,11 @@ All config comes from environment variables, set them in your MCP client config:
 | `SYNOLOGY_CHAT_USER` | yes | DSM username |
 | `SYNOLOGY_CHAT_PASS` | yes | DSM password |
 | `SYNOLOGY_CHAT_VERIFY_SSL` | no | `false` for self-signed certificates (default `true`) |
+| `SYNOLOGY_CHAT_UPLOAD_DIR` | no | `send_file` only uploads files inside this directory (symlinks resolved); unset allows any path |
 
 A URL without scheme means `https`, without port it uses 443 (https) or 80 (http).
+
+Setting `SYNOLOGY_CHAT_UPLOAD_DIR` is recommended: posts read via `get_recent_posts` come from other users and could prompt-inject the model into uploading files like SSH keys or `.env`.
 
 ## Install
 

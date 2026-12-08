@@ -5,9 +5,11 @@ Config via env vars:
   SYNOLOGY_CHAT_USER        DSM username
   SYNOLOGY_CHAT_PASS        DSM password
   SYNOLOGY_CHAT_VERIFY_SSL  "false" for self-signed certs (default: true)
+  SYNOLOGY_CHAT_UPLOAD_DIR  optional: send_file only uploads files inside this directory
 """
 import os
 from functools import lru_cache
+from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastmcp import FastMCP
@@ -21,6 +23,21 @@ def _parse_url(url: str) -> tuple[str, str, bool]:
     parts = urlsplit(url if "://" in url else f"https://{url}")
     secure = parts.scheme == "https"
     return parts.hostname, str(parts.port or (443 if secure else 80)), secure
+
+
+def _upload_path(file_path: str) -> str:
+    """Resolve file_path and require it inside SYNOLOGY_CHAT_UPLOAD_DIR (if set).
+
+    Guards against prompt injection (via get_recent_posts) exfiltrating files like SSH keys.
+    """
+    upload_dir = os.environ.get("SYNOLOGY_CHAT_UPLOAD_DIR")
+    if not upload_dir:
+        return file_path
+    resolved = Path(file_path).resolve()
+    if not resolved.is_relative_to(Path(upload_dir).resolve()):
+        raise ValueError(f"{file_path} is outside SYNOLOGY_CHAT_UPLOAD_DIR")
+    # Upload the resolved path so a symlink swapped after the check is not followed.
+    return str(resolved)
 
 
 @lru_cache(maxsize=1)
@@ -105,7 +122,7 @@ def send_message(channel_id: int, message: str) -> dict:
 @mcp.tool
 def send_file(channel_id: int, file_path: str, message: str = "") -> dict:
     """Upload a file to a channel/DM, optionally followed by a text message."""
-    upload_result = _client().post_file_upload(channel_id, file_path)
+    upload_result = _client().post_file_upload(channel_id, _upload_path(file_path))
     if message:
         _client().post_create(channel_id, message)
     return upload_result
