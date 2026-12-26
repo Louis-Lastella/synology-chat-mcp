@@ -12,8 +12,13 @@ from urllib.parse import urlsplit
 
 from fastmcp import FastMCP
 from synology_api import chat
+from synology_api.base_api import BaseApi
+from synology_api.exceptions import UndefinedError
 
 mcp = FastMCP("synology-chat")
+
+# DSM error codes for a lost session: timed out, replaced by another login, invalid SID
+_SESSION_LOST = (106, 107, 119)
 
 
 def _parse_url(url: str) -> tuple[str, str, bool]:
@@ -38,10 +43,28 @@ def _client() -> chat.ChatUser:
     )
 
 
+def _call(method: str, *args, **kwargs) -> dict:
+    """Call a ChatUser method. If the DSM session is gone, log in again and retry once."""
+    try:
+        result = getattr(_client(), method)(*args, **kwargs)
+        # post_file_upload returns errors instead of raising them
+        error = result.get("error")
+        code = error.get("code") if isinstance(error, dict) else None
+    except UndefinedError as e:
+        code = e.error_code
+        if code not in _SESSION_LOST:
+            raise
+    if code not in _SESSION_LOST:
+        return result
+    BaseApi.shared_session = None  # a new ChatUser would reuse the dead session otherwise
+    _client.cache_clear()
+    return getattr(_client(), method)(*args, **kwargs)
+
+
 @mcp.tool
 def list_channels() -> list[dict]:
     """List all joined chat channels/DMs with id, name, type, last_post_at."""
-    chans = _client().channel_list()["data"]["channels"]
+    chans = _call("channel_list")["data"]["channels"]
     return [
         {
             "channel_id": c["channel_id"],
@@ -58,7 +81,7 @@ def list_channels() -> list[dict]:
 @mcp.tool
 def find_user(name_query: str) -> list[dict]:
     """Find users by (partial, case-insensitive) username, e.g. 'smith'."""
-    users = _client().user_list()["data"]["users"]
+    users = _call("user_list")["data"]["users"]
     q = name_query.lower()
     return [
         {"user_id": u["user_id"], "username": u.get("username", "")}
@@ -70,7 +93,7 @@ def find_user(name_query: str) -> list[dict]:
 @mcp.tool
 def get_recent_posts(channel_id: int, limit: int = 20) -> list[dict]:
     """Read the most recent messages/files in a channel or DM."""
-    result = _client().post_search([channel_id], limit=limit)
+    result = _call("post_search", [channel_id], limit=limit)
     posts = result.get("data", {}).get("search_results", [])
     return [
         {
@@ -88,7 +111,7 @@ def get_recent_posts(channel_id: int, limit: int = 20) -> list[dict]:
 @mcp.tool
 def dm_channel_for_user(user_id: int) -> int | None:
     """Find (or None if none exists yet) the 1:1 DM channel_id for a given user_id."""
-    for c in _client().channel_list()["data"]["channels"]:
+    for c in _call("channel_list")["data"]["channels"]:
         members = c.get("members") or []
         # Synology Chat calls 1:1 DMs "anonymous" channels
         if c.get("type") == "anonymous" and user_id in members and len(members) == 2:
@@ -99,15 +122,15 @@ def dm_channel_for_user(user_id: int) -> int | None:
 @mcp.tool
 def send_message(channel_id: int, message: str) -> dict:
     """Post a text message to a channel/DM."""
-    return _client().post_create(channel_id, message)
+    return _call("post_create", channel_id, message)
 
 
 @mcp.tool
 def send_file(channel_id: int, file_path: str, message: str = "") -> dict:
     """Upload a file to a channel/DM, optionally followed by a text message."""
-    upload_result = _client().post_file_upload(channel_id, file_path)
+    upload_result = _call("post_file_upload", channel_id, file_path)
     if message:
-        _client().post_create(channel_id, message)
+        _call("post_create", channel_id, message)
     return upload_result
 
 

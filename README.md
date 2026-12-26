@@ -99,6 +99,7 @@ Also listed in the [official MCP Registry](https://registry.modelcontextprotocol
 
 ## Notes
 
+- When the DSM session has expired, the server logs in again and repeats the call once.
 - Accounts with 2-factor authentication are not supported (the Web API wants a fresh OTP per login). Use an account without 2FA.
 - DMs show up with type `anonymous`, that is Synology's name for 1:1 conversations.
 - `find_user` only matches the `username`, not display names.
@@ -109,6 +110,7 @@ Also listed in the [official MCP Registry](https://registry.modelcontextprotocol
 ```bash
 uv sync
 uv run python tests/test_parse_url.py
+uv run python tests/test_relogin.py
 ```
 
 ## License
