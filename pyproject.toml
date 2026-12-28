@@ -1,6 +1,6 @@
 [project]
 name = "synology-chat-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "MCP server for Synology Chat: read channels and posts, find users, send messages and files"
 readme = "README.md"
 license = { text = "MIT" }
@@ -10,7 +10,7 @@ authors = [
 requires-python = ">=3.11"
 dependencies = [
     "fastmcp>=4.0.0",
-    "synology-api>=0.9.2",
+    "synology-api>=0.9.6.1",
 ]
 keywords = ["mcp", "synology", "synology-chat", "model-context-protocol"]
 

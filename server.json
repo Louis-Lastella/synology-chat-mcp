@@ -7,11 +7,11 @@
     "url": "https://github.com/Louis-Lastella/synology-chat-mcp",
     "source": "github"
   },
-  "version": "0.2.0",
+  "version": "0.2.1",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/louis-lastella/synology-chat-mcp:0.2.0",
+      "identifier": "ghcr.io/louis-lastella/synology-chat-mcp:0.2.1",
       "transport": {
         "type": "stdio"
       },

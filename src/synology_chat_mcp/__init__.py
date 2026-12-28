@@ -12,7 +12,6 @@ from urllib.parse import urlsplit
 
 from fastmcp import FastMCP
 from synology_api import chat
-from synology_api.base_api import BaseApi
 from synology_api.exceptions import UndefinedError
 
 mcp = FastMCP("synology-chat")
@@ -39,6 +38,7 @@ def _client() -> chat.ChatUser:
         secure=secure,
         cert_verify=os.environ.get("SYNOLOGY_CHAT_VERIFY_SSL", "true").lower() != "false",
         application="Chat",
+        reuse_session=False,  # the library would hand a dead session to the next ChatUser
         debug=False,  # debug prints to stdout and would corrupt the stdio MCP stream
     )
 
@@ -56,7 +56,6 @@ def _call(method: str, *args, **kwargs) -> dict:
             raise
     if code not in _SESSION_LOST:
         return result
-    BaseApi.shared_session = None  # a new ChatUser would reuse the dead session otherwise
     _client.cache_clear()
     return getattr(_client(), method)(*args, **kwargs)
 

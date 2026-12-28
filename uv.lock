@@ -1466,7 +1466,7 @@ wheels = [
 
 [[package]]
 name = "synology-api"
-version = "0.9.2"
+version = "0.9.6.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -1478,14 +1478,14 @@ dependencies = [
     { name = "treelib" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a6/b6/40c2245801785bebe2750e9a855b8118f401bb77c85d6b9c8145978f4218/synology_api-0.9.2.tar.gz", hash = "sha256:a4d1581dbf150a5eb90708165610d6ebc2203b2ed3145e950878e6de89d222f2", size = 279863, upload-time = "2026-08-04T13:13:16.552Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5e/76/3e5d4749b29fa4d12d9d5e0e36c170b0384dd69a1537748ea7c130f399da/synology_api-0.9.6.1.tar.gz", hash = "sha256:725fc6177a1f64e7fe4b406e4875adc906029988efbd27100269fe28c3f04bb5", size = 291261, upload-time = "2026-12-10T03:58:36.874Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/86/d4/32747f377f087c60ca266fe6e5fda0f23712f8c04e28852f1f212f461948/synology_api-0.9.2-py3-none-any.whl", hash = "sha256:8901ca9045ac804458794e67270fff8b0556420c16d97f45ff9dc34353210dd1", size = 276735, upload-time = "2026-08-04T13:13:14.682Z" },
+    { url = "https://files.pythonhosted.org/packages/24/d4/cce74f265843e5a68cb42c25089a159698aabca3a22a90d910ba0dac05a9/synology_api-0.9.6.1-py3-none-any.whl", hash = "sha256:5558299dfdfaf73120505d797bf9a134b70a11fc6644c0ce6a8d118ee44e4465", size = 286906, upload-time = "2026-12-10T03:58:33.078Z" },
 ]
 
 [[package]]
 name = "synology-chat-mcp"
-version = "0.2.0"
+version = "0.2.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
@@ -1495,7 +1495,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "fastmcp", specifier = ">=4.0.0" },
-    { name = "synology-api", specifier = ">=0.9.2" },
+    { name = "synology-api", specifier = ">=0.9.6.1" },
 ]
 
 [[package]]
